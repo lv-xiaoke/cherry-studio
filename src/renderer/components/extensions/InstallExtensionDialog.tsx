@@ -365,7 +365,7 @@ export function InstallExtensionDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         size="lg"
-        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-3 p-3 sm:gap-4 sm:p-5"
+        className={`flex max-h-[calc(100dvh-2rem)] flex-col gap-3 p-3 sm:gap-4 sm:p-5 ${!preview ? '[@media(max-height:16rem)]:overflow-y-auto' : ''}`}
         closeLabel={t('common.close')}
         closeOnOverlayClick={!installing && !loading}
         data-testid="install-extension-dialog">
@@ -383,7 +383,9 @@ export function InstallExtensionDialog({
         ) : null}
 
         {!preview ? (
-          <ScrollArea className="-m-1 mr-6 min-h-0" contentProps={{ className: 'flex flex-col gap-4 p-1 pr-3' }}>
+          <ScrollArea
+            className="-m-1 mr-6 min-h-0 [@media(max-height:16rem)]:shrink-0"
+            contentProps={{ className: 'flex flex-col gap-4 p-1 pr-3' }}>
             <DialogHeader>
               <DialogTitle>
                 {isSkillScope ? t('extensions.install.skill.title') : t('extensions.install.title')}
@@ -393,7 +395,7 @@ export function InstallExtensionDialog({
               </DialogDescription>
             </DialogHeader>
             <Tabs variant="line" value={sourceTab} onValueChange={handleTabChange}>
-              <TabsList className="w-full flex-wrap border-b border-border-subtle">
+              <TabsList className="w-full flex-wrap border-b border-border-subtle [&>button]:max-w-full [&>button]:text-start [&>button]:wrap-anywhere [&>button]:whitespace-normal">
                 <TabsTrigger value="url" className="gap-1.5">
                   <Globe className="size-3.5" />
                   <span>{t('settings.plugins.sourceUrl')}</span>
