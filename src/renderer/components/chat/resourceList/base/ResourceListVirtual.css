@@ -26,5 +26,10 @@
       animation-timeline: scroll(self);
       animation-range: 0px 1.5rem;
     }
+
+    /* Keep inline rename text readable when editing near the viewport edge. */
+    .resource-list-top-fade:has(input:focus) {
+      mask-image: none;
+    }
   }
 }
