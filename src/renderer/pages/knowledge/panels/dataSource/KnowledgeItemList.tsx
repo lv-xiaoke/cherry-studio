@@ -14,6 +14,8 @@ import type { KnowledgeItem } from '@shared/data/types/knowledge'
 import KnowledgeItemRow from './KnowledgeItemRow'
 import { KNOWLEDGE_ITEM_ROW_GRID, knowledgeDataSourceCheckboxClassName } from './styles'
 
+import './KnowledgeItemList.css'
+
 export interface KnowledgeItemListProps {
   sort?: KnowledgeItemSort | null
   onSortChange?: (sortBy: KnowledgeItemSortBy) => void
@@ -153,6 +155,7 @@ const KnowledgeItemList = ({
                 {/* Reset the transient portal state when the retained tab changes visibility. */}
                 <NormalTooltip
                   key={isRouteActive ? 'active' : 'inactive'}
+                  contentProps={{ className: 'knowledge-sort-tooltip' }}
                   content={
                     <>
                       {label}
