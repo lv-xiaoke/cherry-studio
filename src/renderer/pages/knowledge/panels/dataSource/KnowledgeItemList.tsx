@@ -152,8 +152,7 @@ const KnowledgeItemList = ({
                 className="min-w-0">
                 <NormalTooltip
                   contentProps={{
-                    className:
-                      'knowledge-sort-tooltip max-w-[min(20rem,var(--radix-tooltip-content-available-width))]'
+                    className: 'knowledge-sort-tooltip max-w-[min(20rem,var(--radix-tooltip-content-available-width))]'
                   }}
                   content={
                     <>
