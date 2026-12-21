@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 
 import {
   catalogSchema,
+  communityFieldsSchema,
   extensionId,
   extensionSchema,
   namespace,
@@ -26,21 +27,31 @@ const sample = {
   extensions: { [namespace]: baseExtension }
 }
 
-export function generateSchemas(): Map<string, string> {
+export function generateSchemas(community = false): Map<string, string> {
   // Inline both contracts so the editor can validate a manifest without fetching nested schema URLs.
   const embedded = { ...extensionSchema }
-  const fields = { ...officialFieldsSchema }
+  const fields = { ...(community ? communityFieldsSchema : officialFieldsSchema) }
   delete fields.$schema
   delete embedded.$schema
   delete embedded.$id
   const plugin = {
     ...rootSchema,
     $id: `${schemaBase}/plugin.schema.json`,
-    title: 'Cherry Studio official plugin',
+    title: community ? 'Cherry Studio community plugin' : 'Cherry Studio official plugin',
     allOf: [
       fields,
       { type: 'object', properties: { extensions: { type: 'object', properties: { [namespace]: embedded } } } }
     ]
+  }
+  if (community) {
+    const example = JSON.stringify({ ...sample, name: 'alice.notes' }, null, 2) + '\n'
+    return new Map([
+      [
+        'community.schema.json',
+        JSON.stringify({ ...plugin, $id: `${schemaBase}/community.schema.json` }, null, 2) + '\n'
+      ],
+      ['examples/community.json', example]
+    ])
   }
   const files = {
     'extension.schema.json': extensionSchema,
