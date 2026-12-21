@@ -149,6 +149,7 @@ const KnowledgeItemList = ({
                 aria-sort={active ? (sort.sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
                 className="min-w-0">
                 <NormalTooltip
+                  contentProps={{ className: 'max-w-[min(20rem,var(--radix-tooltip-content-available-width))]' }}
                   content={
                     <>
                       {label}
