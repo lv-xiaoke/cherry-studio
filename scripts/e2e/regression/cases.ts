@@ -881,6 +881,42 @@ export const REGRESSION_CASES = [
     tasks: ['agents', 'daily-1221', 'daily-20261221'],
     phase: 'agentRuntimes',
     capabilities: []
+  },
+  {
+    id: 'MP-183',
+    title: 'Dropped unsupported files use the singular or plural rejection by count',
+    tasks: ['chat-core', 'daily-1222', 'daily-20261222'],
+    phase: 'chatCore',
+    capabilities: []
+  },
+  {
+    id: 'MP-182',
+    title: 'MCP JSON import trust confirmation shows the working directory of each stdio server',
+    tasks: ['mcp-skills', 'daily-1222', 'daily-20261222'],
+    phase: 'integrations',
+    capabilities: []
+  },
+  {
+    id: 'MP-186',
+    title: 'Manually added models keep their catalog classification until the user edits it',
+    tasks: ['settings', 'daily-1222', 'daily-20261222'],
+    phase: 'modelsAndAssistants',
+    capabilities: []
+  },
+  {
+    id: 'MP-185',
+    title:
+      'Agent workbench New tab launcher restores keyboard focus despite closed dialogs and menus, so tool quick keys work',
+    tasks: ['agents', 'daily-1222', 'daily-20261222'],
+    phase: 'agentRuntimes',
+    capabilities: ['systemFilePicker']
+  },
+  {
+    id: 'MP-184',
+    title: 'Dedicated GPT-6 model icons match only at delimiter boundaries of the model id',
+    tasks: ['settings', 'daily-1222', 'daily-20261222'],
+    phase: 'modelsAndAssistants',
+    capabilities: []
   }
 ] as const
 
