@@ -1,5 +1,5 @@
 import { type LucideIcon, RotateCcw, Trash2 } from 'lucide-react'
-import type { FC } from 'react'
+import { type ComponentProps, type FC, type RefObject, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -11,6 +11,7 @@ import {
   ItemDescription,
   ItemMedia,
   ItemTitle,
+  NormalTooltip,
   Tooltip
 } from '@cherrystudio/ui'
 
@@ -31,6 +32,34 @@ interface ArchiveItemRowProps {
   onDelete: (item: ArchiveItem) => void
 }
 
+const ArchiveSelectionCheckbox = ({
+  displayName,
+  titleRef,
+  ...props
+}: ComponentProps<typeof Checkbox> & { displayName: string; titleRef: RefObject<HTMLDivElement | null> }) => {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <NormalTooltip
+      content={displayName}
+      open={open}
+      onOpenChange={(nextOpen) => {
+        const title = titleRef.current
+        setOpen(nextOpen && !!title && title.scrollWidth > title.clientWidth)
+      }}
+      contentProps={{
+        className: 'max-w-[min(20rem,var(--radix-tooltip-content-available-width))] wrap-anywhere',
+        collisionPadding: 8,
+        onClick: (event) => event.stopPropagation()
+      }}>
+      {/* A separate trigger preserves the checkbox's checked-state styling. */}
+      <div className="flex shrink-0">
+        <Checkbox {...props} />
+      </div>
+    </NormalTooltip>
+  )
+}
+
 const ArchiveItemRow: FC<ArchiveItemRowProps> = ({
   icon: Icon,
   item,
@@ -44,6 +73,7 @@ const ArchiveItemRow: FC<ArchiveItemRowProps> = ({
   onDelete
 }) => {
   const { t } = useTranslation()
+  const titleRef = useRef<HTMLDivElement>(null)
 
   const deletedTime = formatDeletedTime(item.deletedAt)
   const displayName = item.name || t('settings.data.trash.unnamed')
@@ -63,7 +93,9 @@ const ArchiveItemRow: FC<ArchiveItemRowProps> = ({
         }
       }}>
       {showSelection && (
-        <Checkbox
+        <ArchiveSelectionCheckbox
+          displayName={displayName}
+          titleRef={titleRef}
           checked={selected}
           disabled={isSectionBusy}
           aria-label={t('settings.data.trash.selection.item', { name: displayName })}
@@ -76,7 +108,7 @@ const ArchiveItemRow: FC<ArchiveItemRowProps> = ({
         </ItemMedia>
       )}
       <ItemContent className="min-w-0 basis-16">
-        <ItemTitle className="block w-full truncate" title={displayName}>
+        <ItemTitle ref={titleRef} className="block w-full truncate" title={displayName}>
           {displayName}
         </ItemTitle>
         <ItemDescription className="line-clamp-none flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs wrap-anywhere">
