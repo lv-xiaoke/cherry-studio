@@ -33,16 +33,24 @@ function isFile(file) {
   }
 }
 
-function hasStaleCase(directory, file) {
+const foldCase = (name) => name.normalize().toLowerCase()
+
+function resolveOnDiskPath(directory, file) {
+  const parts = []
   try {
     for (const part of file.split('/')) {
-      if (!readdirSync(directory).some((entry) => entry.normalize() === part.normalize())) return true
-      directory = join(directory, part)
+      const entries = readdirSync(directory)
+      const key = foldCase(part)
+      const entry = entries.includes(part) ? part : entries.find((entry) => foldCase(entry) === key)
+      if (!entry) return null
+      parts.push(entry)
+      directory = join(directory, entry)
     }
   } catch {
     // A path that passed stat can still live in a directory we cannot list.
+    return file
   }
-  return false
+  return parts.join('/')
 }
 
 export function collectLintTargets(scope) {
@@ -52,10 +60,11 @@ export function collectLintTargets(scope) {
     .filter((file) => isFile(join(repositoryRoot, file)))
 
   // A deleted spelling from a case-only rename can still resolve on a case-insensitive filesystem.
-  const byCase = Map.groupBy(candidates, (file) => file.normalize().toLowerCase())
-  return [...byCase.values()]
-    .flatMap((group) => (group.length > 1 ? group.filter((file) => !hasStaleCase(repositoryRoot, file)) : group))
-    .sort()
+  const byCase = Map.groupBy(candidates, foldCase)
+  const targets = [...byCase.values()].flatMap((group) =>
+    group.length > 1 ? group.map((file) => resolveOnDiskPath(repositoryRoot, file)) : group
+  )
+  return [...new Set(targets.filter((file) => file !== null))].sort()
 }
 
 export function splitBatches(files, maxBytes = defaultBatchBytes()) {

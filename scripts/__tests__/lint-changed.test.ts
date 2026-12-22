@@ -1,11 +1,13 @@
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { collectLintTargets, lintChangedMain, resolveTools, runLintChanged, splitBatches } from '../lint-changed.mjs'
+
+vi.mock('node:fs', { spy: true })
 
 const script = path.resolve(import.meta.dirname, '../lint-changed.mjs')
 const NOTICE = 'No files found to lint. Please check your paths and ignore patterns.'
@@ -94,6 +96,23 @@ describe('collectLintTargets', () => {
       }
     }
     expect(collectLintTargets(scope)).toEqual(['src/x.ts', 'y.vue'])
+  })
+
+  it('keeps the on-disk path when neither side of a staged case-only rename matches it', () => {
+    write('src/Widget.ts')
+    const scope = {
+      repositoryRoot: root,
+      paths: { committed: [], staged: ['SRC/Widget.ts', 'src/widget.ts'], unstaged: [], untracked: [] }
+    }
+
+    // Both Git spellings pass stat on a case-insensitive filesystem.
+    const actualFile = statSync(path.join(root, 'src/Widget.ts'))
+    const stat = vi.mocked(statSync).mockReturnValue(actualFile)
+    try {
+      expect(collectLintTargets(scope)).toEqual(['src/Widget.ts'])
+    } finally {
+      stat.mockReset()
+    }
   })
 })
 
