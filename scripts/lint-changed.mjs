@@ -1,6 +1,6 @@
 /** Lint the files that changed against a Git base instead of the whole repository. */
 import { spawnSync } from 'node:child_process'
-import { statSync } from 'node:fs'
+import { readdirSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -33,12 +33,28 @@ function isFile(file) {
   }
 }
 
+function hasStaleCase(directory, file) {
+  try {
+    for (const part of file.split('/')) {
+      if (!readdirSync(directory).some((entry) => entry.normalize() === part.normalize())) return true
+      directory = join(directory, part)
+    }
+  } catch {
+    // A path that passed stat can still live in a directory we cannot list.
+  }
+  return false
+}
+
 export function collectLintTargets(scope) {
   const { repositoryRoot, paths } = scope
-  const changed = [...new Set([...paths.committed, ...paths.staged, ...paths.unstaged, ...paths.untracked])]
-  return changed
+  const candidates = [...new Set([...paths.committed, ...paths.staged, ...paths.unstaged, ...paths.untracked])]
     .filter((file) => LINT_EXTENSIONS.has(extname(file).toLowerCase()))
     .filter((file) => isFile(join(repositoryRoot, file)))
+
+  // A deleted spelling from a case-only rename can still resolve on a case-insensitive filesystem.
+  const byCase = Map.groupBy(candidates, (file) => file.normalize().toLowerCase())
+  return [...byCase.values()]
+    .flatMap((group) => (group.length > 1 ? group.filter((file) => !hasStaleCase(repositoryRoot, file)) : group))
     .sort()
 }
 

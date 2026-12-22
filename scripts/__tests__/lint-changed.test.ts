@@ -36,6 +36,7 @@ function write(file: string, content = 'export {}\n') {
 function git(...args: string[]) {
   const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' })
   if (result.status !== 0) throw new Error(result.stderr)
+  return result.stdout
 }
 
 function commit() {
@@ -211,6 +212,23 @@ describe('runLintChanged', () => {
 })
 
 describe('lint:changed against the real oxlint', () => {
+  it('reports one diagnostic under the destination path after a staged case-only rename', () => {
+    write('src/widget.ts', 'debugger\n')
+    commit()
+    git('mv', 'src/widget.ts', 'src/Widget.ts')
+    expect(git('diff', '--cached', '--no-renames', '--name-status').trim().split(/\r?\n/u)).toEqual([
+      'A\tsrc/Widget.ts',
+      'D\tsrc/widget.ts'
+    ])
+
+    const result = spawnSync(process.execPath, [script, '--base', 'HEAD'], { cwd: root, encoding: 'utf8' })
+    expect(result.status).toBe(1)
+    expect(result.stdout).toContain('lint:changed: 1 file(s) against HEAD in 1 oxlint batch(es)')
+    const diagnostics = result.stdout.split('\n').filter((line) => line.includes('eslint(no-debugger)'))
+    expect(diagnostics).toHaveLength(1)
+    expect(diagnostics[0].replaceAll('\\', '/')).toContain('src/Widget.ts:1:1:')
+  })
+
   it('exits 0 for a change set that the repository ignore patterns exclude entirely', () => {
     write('.oxlintrc.json', JSON.stringify({ ignorePatterns: ['ignored/**'] }))
     commit()
